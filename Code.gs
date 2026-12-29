@@ -4,9 +4,9 @@
  * Aucun mot de passe ni contenu du week-end dans ce fichier.
  */
 const TABLES = {
-  Repas: { cols: ['id', 'jour', 'moment', 'titre', 'temps', 'detail', 'regime', 'dessin'], modif: ['titre', 'temps', 'detail', 'regime'], ajout: false, retrait: false },
+  Repas: { cols: ['id', 'jour', 'moment', 'titre', 'temps', 'detail', 'regime', 'dessin'], modif: ['jour', 'moment', 'titre', 'temps', 'detail', 'regime'], ajout: true, retrait: true },
   Activites: { cols: ['id', 'jour', 'moment', 'texte', 'auteur'], modif: ['texte'], ajout: true, retrait: true },
-  Articles: { cols: ['id', 'liste', 'rayon', 'nom', 'quantite', 'pour', 'qui', 'fait', 'auteur'], modif: ['qui', 'fait', 'nom', 'quantite'], ajout: true, retrait: true },
+  Articles: { cols: ['id', 'liste', 'rayon', 'nom', 'quantite', 'pour', 'qui', 'fait', 'auteur', 'repas'], modif: ['qui', 'fait', 'nom', 'quantite', 'repas'], ajout: true, retrait: true },
   Idees: { cols: ['id', 'texte', 'auteur', 'date', 'fait'], modif: ['texte', 'fait'], ajout: true, retrait: true }
 };
 const MAX_ESSAIS = 10, BLOCAGE_S = 900, DUREE_SESSION_MS = 90 * 864e5, MAX_LIGNES = 500;
@@ -32,7 +32,7 @@ function choisirMotDePasse() {
 function deconnecterTous() { effacerSessions_(); SpreadsheetApp.getUi().alert('Tous les appareils sont déconnectés.'); }
 
 // ---------- Entrées web ----------
-function doGet() { return json_({ ok: true, app: 'week-end' }); }
+function doGet() { return json_({ ok: true, app: 'week-end', api: 2 }); }
 function doPost(e) {
   try {
     const q = JSON.parse(e.postData.contents);
@@ -87,7 +87,7 @@ function table_(n) {
   return { tete: tete, lignes: v };
 }
 function contenu_() {
-  const d = { Config: {} };
+  const d = { api: 2, Config: {} };
   table_('Config').lignes.forEach(function (l) { if (l[0]) d.Config[l[0].trim()] = l[1]; });
   Object.keys(TABLES).forEach(function (n) {
     const t = table_(n);
@@ -118,6 +118,10 @@ function nouvelId_() { return 'x' + Utilities.getUuid().replace(/-/g, '').slice(
 // ---------- Écriture ----------
 // L'apostrophe garde le texte tel quel : une saisie ne peut pas devenir une formule, une date ou un nombre.
 function texte_(v) { v = String(v == null ? '' : v).slice(0, 1500); return v ? "'" + v : ''; }
+function verifierPlace_(c) {
+  if (c.jour != null && !/^(|[1-9]|1[0-4])$/.test(String(c.jour))) throw new Error('Demande invalide');
+  if (c.moment != null && !/^(|(Matin|Midi|Après-midi|Soir).*)$/.test(String(c.moment))) throw new Error('Demande invalide');
+}
 function ecrire_(ops, nom) {
   if (!Array.isArray(ops) || !ops.length || ops.length > 60) throw new Error('Demande invalide');
   const verrou = LockService.getScriptLock(); verrou.waitLock(20000);
@@ -125,6 +129,7 @@ function ecrire_(ops, nom) {
     ops.forEach(function (op) {
       const regle = Object.prototype.hasOwnProperty.call(TABLES, op.table) ? TABLES[op.table] : null;
       if (!regle || !/^[\w-]{1,40}$/.test(op.id || '')) throw new Error('Demande invalide');
+      if (op.table === 'Repas') verifierPlace_(op.champs || {});
       const f = feuille_(op.table), t = table_(op.table), ci = t.tete.indexOf('id');
       const i = t.lignes.findIndex(function (l) { return l[ci] === op.id; });
       if (op.type === 'modifier') {

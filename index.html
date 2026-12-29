@@ -39,7 +39,13 @@ h3{font-size:24px;font-weight:700}
 .meal p{margin:10px 0 0;white-space:pre-line}
 .time{display:inline-block;margin-top:8px;font-size:14px;font-weight:700;color:var(--redt)}
 .meal .mg{color:var(--leaf);font-weight:500}
-.meal .ed{background:none;padding:0;color:var(--soft);font-size:14px;text-decoration:underline;margin-bottom:-10px}
+.meal .r{margin-top:12px}.meal .where{color:var(--redt);font-size:15px}.meal h3 button{all:unset;cursor:pointer}.meal h3 button:focus-visible{outline:3px solid var(--ink)}
+.gh{grid-column:1/-1;margin:6px 0 -4px;justify-self:start;background:var(--card);padding:7px 14px;border-radius:12px}
+.jour{display:grid;gap:14px;padding-block:4px 20px}.jour h2{margin:10px 0 8px}.jour .act,.jour .plus{text-align:left;width:100%;border-radius:12px}.jour .bloc{display:grid;gap:8px}.jour .meal{border:1px solid var(--line);box-shadow:none}
+.note{background:var(--yel);color:#2b1419;border-radius:14px;padding:12px 14px;margin:14px 0 0;font-weight:500}
+#rep{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto}#rep .meal{padding:0;box-shadow:none;background:none}#rep .r{margin-top:16px}
+.pl{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:stretch;margin-top:12px}.pl b{align-self:center;font-size:15px;padding-right:6px}.pl button,.ch button{text-align:left;border-radius:12px;padding:8px 10px;line-height:1.25;font-size:15px;font-weight:500}.pl small,.ch small{display:block;font-size:13px;color:var(--soft)}.pl [aria-current]{background:var(--yel);color:#2b1419}.pl [aria-current] small{color:inherit}
+.ch{display:grid;gap:6px;margin-top:12px}.ing{padding-left:20px;margin:6px 0 0}
 form{display:grid;gap:10px}
 .r{display:flex;gap:8px;flex-wrap:wrap}
 .seg{display:flex;background:var(--line);border-radius:24px;padding:4px;margin-block:14px 10px}
@@ -90,16 +96,17 @@ nav [aria-current]{background:var(--red);color:#fff}
 <header class="top"><div class="w"><div><h1 id="titre"></h1><p id="sous"></p></div><button type="button" id="quit">Quitter</button></div></header>
 <p id="net" class="w" role="status" hidden></p>
 <main>
-<section id="v-programme"><div class="w" id="days" role="group" aria-label="Jour"></div><div id="table"><div class="w" id="meals"></div></div></section>
-<section id="v-calendrier" hidden><p class="w hint">Touche une activité pour la changer, un repas pour voir le détail.</p><div id="cal" tabindex="0" aria-label="Calendrier du week-end"><div id="grid"></div></div></section>
+<section id="v-calendrier"><div class="w"><div class="seg" role="group" aria-label="Affichage"><button type="button" id="vu-s" data-vue="semaine">Tout le week-end</button><button type="button" id="vu-j" data-vue="jour">Jour par jour</button></div><p class="note" data-vieux hidden></p></div><div id="cal" tabindex="0" aria-label="Calendrier du week-end"><div id="grid"></div></div><div id="unjour" class="w"><div id="days" role="group" aria-label="Jour"></div><div id="jour" class="jour"></div></div></section>
+<section id="v-repas" hidden><div class="w"><p class="hint">Toutes les idées de repas. Touche « Placer » pour en mettre une au calendrier.</p><p class="note" data-vieux hidden></p><div class="r tools" style="margin-bottom:16px"><button type="button" class="main" id="neuf">Nouveau repas</button></div></div><div id="table"><div class="w" id="meals"></div></div></section>
 <section id="v-courses" class="w" hidden><div id="h-courses"></div><div id="l-courses"></div></section>
 <section id="v-sac" class="w" hidden><div id="h-sac"></div><div id="l-sac"></div></section>
 <section id="v-idees" class="w" hidden><form id="idf"><label>Une idée pour le week-end<input id="i-txt" required maxlength="300"></label><button class="main">Ajouter</button></form><div id="l-idees"></div></section>
-<div class="w"><form id="add" hidden><label>Article<input id="a-name" required maxlength="80"></label><label>Quantité<input id="a-qty" maxlength="40"></label><label>Rayon<select id="a-cat"></select></label><label>Qui<select id="a-who"></select></label><button class="main">Ajouter</button></form></div>
+<div class="w"><form id="add" hidden><label>Article<input id="a-name" required maxlength="80"></label><label>Quantité<input id="a-qty" maxlength="40"></label><label>Rayon<select id="a-cat"></select></label><label>Qui<select id="a-who"></select></label><label id="a-pour">Pour quel repas<select id="a-rep"></select></label><button class="main">Ajouter</button></form></div>
 </main>
-<nav aria-label="Vues"><a href="#programme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M3 4v5a2 2 0 0 0 2 2M4 11v9M21 4v16M21 4c-2 1-2 6-1 9"/></svg>Repas</a><a href="#calendrier"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/></svg>Calendrier</a><a href="#courses"><svg viewBox="0 0 24 24"><path d="M3 9h18l-2 11H5zM8 9l3-6M16 9l-3-6"/></svg>Courses</a><a href="#sac"><svg viewBox="0 0 24 24"><path d="M6 21V10a6 6 0 0 1 12 0v11zM9 4a3 3 0 0 1 6 0M9 14h6v4H9z"/></svg>Sac</a><a href="#idees"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 2h6s0-1 1-2a6 6 0 0 0-4-10z"/></svg>Idées</a></nav>
+<nav aria-label="Vues"><a href="#calendrier"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/></svg>Calendrier</a><a href="#repas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M3 4v5a2 2 0 0 0 2 2M4 11v9M21 4v16M21 4c-2 1-2 6-1 9"/></svg>Repas</a><a href="#courses"><svg viewBox="0 0 24 24"><path d="M3 9h18l-2 11H5zM8 9l3-6M16 9l-3-6"/></svg>Courses</a><a href="#sac"><svg viewBox="0 0 24 24"><path d="M6 21V10a6 6 0 0 1 12 0v11zM9 4a3 3 0 0 1 6 0M9 14h6v4H9z"/></svg>Sac</a><a href="#idees"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 2h6s0-1 1-2a6 6 0 0 0-4-10z"/></svg>Idées</a></nav>
 </div>
 <dialog id="dlg" aria-labelledby="dlg-t"><form id="actf"><h2 id="dlg-t"></h2><label>Activité prévue<textarea id="act-text" rows="3" maxlength="200" required></textarea></label><div class="r"><button class="main">Enregistrer</button><button type="button" id="dlg-x">Annuler</button><button type="button" id="dlg-del">Retirer</button></div></form></dialog>
+<dialog id="rep" aria-label="Repas"><div id="rep-c"></div></dialog>
 <div id="toast" role="status" hidden><span></span><button type="button">Annuler</button></div>
 <script src="config.js"></script>
 <script>
@@ -121,10 +128,13 @@ boeuf:plate+'<path d="M30 48c4-20 34-24 48-10s6 38-12 42-40-10-36-32z" fill="#6b
 sandwich:plate+'<g transform="rotate(-24 60 60)"><rect x="16" y="64" width="88" height="18" rx="9" fill="#c98434"/><path d="M16 62q8-9 15 0t15 0 15 0 15 0 15 0 13 0v7H16z" fill="#79b04a"/><rect x="22" y="55" width="76" height="8" rx="4" fill="#f4dcb8"/><rect x="28" y="50" width="62" height="7" rx="3" fill="#d8392c"/><path d="M16 52c0-20 18-22 44-22s44 2 44 22z" fill="#dc9d4c"/><path d="M36 36l8 9M56 34l8 9M76 35l8 9" stroke="#f7d79a" stroke-width="4" stroke-linecap="round"/></g>',
 lasagne:dish+'<path d="M15 40q12-9 23 0t23-2 22 3 22-3v46q0 8-8 8H23q-8 0-8-8z" fill="#f3b83f"/><path d="M45 29v62M75 29v62M16 60h88" stroke="#c9381f" stroke-width="3"/><g fill="#d9822b"><circle cx="30" cy="50" r="5"/><circle cx="62" cy="48" r="6"/><circle cx="90" cy="54" r="4"/><circle cx="32" cy="77" r="6"/><circle cx="60" cy="78" r="4"/><circle cx="89" cy="78" r="6"/></g>',
 canne:dish+[0,1,2,3].map(i=>`<rect x="${20+i*21}" y="33" width="17" height="54" rx="7" fill="#f7dda0"/><ellipse cx="${28.5+i*21}" cy="37" rx="6" ry="4" fill="#3f7d3a"/><path d="M${20+i*21} 54q8 8 17 0v16q-8-6-17 0z" fill="#e2503c"/>`).join(''),
-pates:plate+'<g fill="none" stroke-linecap="round" stroke-width="5"><circle cx="60" cy="60" r="32" stroke="#e9b94f"/><circle cx="60" cy="60" r="25" stroke="#f6d684"/><circle cx="57" cy="62" r="18" stroke="#e9b94f"/><path d="M30 50q26-22 58 0M32 74q28 20 56-2M40 38q-14 24 4 46M80 38q14 24-2 44" stroke="#f9e09c"/></g><path d="M40 58c2-16 34-20 42-4s-6 26-22 24-22-8-20-20z" fill="#cf2e24"/><circle cx="60" cy="58" r="13" fill="#fffaf0"/><path d="M53 54q7-6 13 0" fill="none" stroke="#e3d5bd" stroke-width="2"/><path d="M68 66q12-8 16 2-10 6-16-2zM46 68q-10-4-10 6 9 3 10-6z" fill="#3f7d3a"/>'};
+pates:plate+'<g fill="none" stroke-linecap="round" stroke-width="5"><circle cx="60" cy="60" r="32" stroke="#e9b94f"/><circle cx="60" cy="60" r="25" stroke="#f6d684"/><circle cx="57" cy="62" r="18" stroke="#e9b94f"/><path d="M30 50q26-22 58 0M32 74q28 20 56-2M40 38q-14 24 4 46M80 38q14 24-2 44" stroke="#f9e09c"/></g><path d="M40 58c2-16 34-20 42-4s-6 26-22 24-22-8-20-20z" fill="#cf2e24"/><circle cx="60" cy="58" r="13" fill="#fffaf0"/><path d="M53 54q7-6 13 0" fill="none" stroke="#e3d5bd" stroke-width="2"/><path d="M68 66q12-8 16 2-10 6-16-2zM46 68q-10-4-10 6 9 3 10-6z" fill="#3f7d3a"/>',
+burger:plate+'<ellipse cx="60" cy="88" rx="38" ry="9" fill="#7a1a14" opacity=".18"/><path d="M24 76h72v4q0 10-12 10H36q-12 0-12-10z" fill="#dc9d4c"/><rect x="21" y="66" width="78" height="12" rx="6" fill="#6b2a1c"/><path d="M22 62h76l-14 10-9-6-11 8-12-8z" fill="#f8cf56"/><rect x="24" y="56" width="72" height="7" rx="3.5" fill="#d8392c"/><path d="M20 54q8-8 16 0t16 0 16 0 16 0 16 0v5H20z" fill="#79b04a"/><path d="M24 50c0-22 18-28 36-28s36 6 36 28z" fill="#dc9d4c"/><g fill="#fbe9c4"><ellipse cx="45" cy="35" rx="3" ry="2"/><ellipse cx="60" cy="30" rx="3" ry="2"/><ellipse cx="75" cy="36" rx="3" ry="2"/><ellipse cx="54" cy="42" rx="3" ry="2"/><ellipse cx="68" cy="43" rx="3" ry="2"/></g>',
+bol:plate+'<circle cx="60" cy="60" r="38" fill="#3b7db3"/><circle cx="60" cy="60" r="32" fill="#eda23a"/><path d="M30 54q4-20 24-25 6 14-4 28-10 8-20-3z" fill="#fff6e2"/>'+ring(6,17,(x,y)=>`<circle cx="${x}" cy="${+y+6}" r="5.5" fill="#d9a751"/>`)+'<path d="M72 42q12-8 16 2-10 6-16-2zM58 82q-10-4-10 5 9 2 10-5z" fill="#3f7d3a"/>',
+plat:plate+'<g fill="none" stroke="#b9a99b" stroke-width="5" stroke-linecap="round"><path d="M48 40v40M41 40v10q0 6 7 6t7-6V40M74 80V40q-9 4-8 22h8"/></g>'};
 
 let ses=mem.get('session'),srv=mem.get('contenu'),ver=mem.get('version')||'',pend=mem.get('attente')||[],D=null,envoi=false,tour=0,echec=false;
-let filter=mem.get('qui')||'Tous',view='programme',editing=null,manage=false,day=null,cible=null,toastT;
+let filter=mem.get('qui')||'Tous',view='calendrier',vue=mem.get('vue')||'semaine',fen=null,manage=false,day=null,cible=null,toastT;
 const C=()=>D.Config,gens=()=>(C().personnes||'').split(',').map(x=>x.trim()).filter(Boolean),rayons=v=>(C()[v==='sac'?'rayonsSac':'rayonsCourses']||'').split('|').map(x=>x.trim()).filter(Boolean);
 // date-only lue en heure locale
 const jours=()=>{const [y,m,d]=(C().debut||'2027-01-15').split('-').map(Number);return Array.from({length:Math.min(14,Number(C().jours)||1)},(_,i)=>new Date(y,m-1,d+i))};
@@ -178,34 +188,75 @@ addEventListener('online',synchro);
 
 // ---------- Affichage ----------
 function toast(t,undo){clearTimeout(toastT);$('toast').hidden=false;$('toast').firstChild.textContent=t;const b=$('toast').lastChild;b.hidden=!undo;b.onclick=()=>{$('toast').hidden=true;undo()};toastT=setTimeout(()=>$('toast').hidden=true,6000)}
-function mealHTML(m){const id=esc(m.id);
-  if(editing===m.id)return `<article class="meal"><form data-meal="${id}"><label>Repas<input id="e-title" maxlength="120" required value="${esc(m.titre)}"></label><label>Temps<input id="e-time" maxlength="80" value="${esc(m.temps)}"></label><label>Détail<textarea id="e-text" rows="6" maxlength="1200">${esc(m.detail)}</textarea></label><label>Pour ${esc(C().regimeNom||"le régime")}<textarea id="e-regime" rows="2" maxlength="400">${esc(m.regime)}</textarea></label><div class="r"><button class="main">Enregistrer</button><button type="button" data-cancel>Annuler</button></div></form></article>`;
-  const a=Object.hasOwn(ART,m.dessin)?ART[m.dessin]:'';
-  return `<article class="meal"><div class="mt"><div><small>${esc(m.moment)}</small><h3>${esc(m.titre)}</h3>${m.temps?`<span class="time">${esc(m.temps)}</span>`:''}</div>${a?`<svg viewBox="0 0 120 120" aria-hidden="true">${a}</svg>`:''}</div><p>${esc(m.detail)}</p>${m.regime?`<p class="mg"><b>${esc(C().regimeNom||"Régime")} :</b> ${esc(m.regime)}</p>`:''}<button class="ed" data-edit="${id}" aria-label="Modifier ${esc(m.titre)}">Modifier</button></article>`}
-const duJour=j=>D.Repas.filter(m=>Number(m.jour)===j+1);
+const peut=()=>Number(D.api)>=2; // le script Google doit être à jour pour écrire les repas
 const quand=m=>MOM.findIndex(x=>m.moment.toLowerCase().startsWith(x.toLowerCase()));
+const duJour=j=>D.Repas.filter(m=>Number(m.jour)===j+1);
+const place=m=>{const j=Number(m.jour);return Number.isInteger(j)&&j>=1&&j<=jours().length&&quand(m)>=0};
+const ou=m=>place(m)?jl(jours()[m.jour-1])+' '+m.moment[0].toLowerCase()+m.moment.slice(1):'';
+const rang=m=>place(m)?m.jour*10+quand(m):999;
+const dessin=m=>`<svg viewBox="0 0 120 120" aria-hidden="true">${ART[Object.hasOwn(ART,m.dessin)?m.dessin:'plat']}</svg>`;
+const boutons=m=>peut()?`<button type="button" class="${place(m)?'':'main'}" data-placer="${esc(m.id)}">${place(m)?'Déplacer':'Placer'}</button>${place(m)?`<button type="button" data-enlever="${esc(m.id)}">Enlever du calendrier</button>`:''}`:'';
+// liens article → repas : un article lié n'est à acheter que si un de ses repas est au calendrier
+const liens=x=>String(x.repas||'').split(',').map(y=>y.trim()).filter(Boolean);
+const aAcheter=(x,v)=>v==='courses'&&liens(x).length?liens(x).some(i=>{const m=trouve('Repas',i);return m&&place(m)}):x.liste===v;
+const jourCourt=m=>jl(jours()[m.jour-1]).slice(0,3).toLowerCase()+'. '+MOM[quand(m)].toLowerCase();
+const pourQui=x=>[x.pour||(liens(x).length?liens(x).map(i=>trouve('Repas',i)?.titre).filter(Boolean).join(', '):x.auteur&&'Ajouté par '+x.auteur),liens(x).map(i=>trouve('Repas',i)).filter(m=>m&&place(m)).sort((a,b)=>rang(a)-rang(b)).map(jourCourt).join(', ')].filter(Boolean).join(' · ');
+function detail(m){return `${m.detail?`<p>${esc(m.detail)}</p>`:''}${m.regime?`<p class="mg"><b>${esc(C().regimeNom||'Régime')} :</b> ${esc(m.regime)}</p>`:''}`}
+function carte(m,plein){return `<article class="meal"><div class="mt"><div>${place(m)&&!plein?`<small class="where">${esc(ou(m))}</small>`:''}<h3><button type="button" data-voir="${esc(m.id)}">${esc(m.titre)}</button></h3>${m.temps?`<span class="time">${esc(m.temps)}</span>`:''}</div>${dessin(m)}</div>${plein?detail(m):''}<div class="r">${boutons(m)}<button type="button" data-voir="${esc(m.id)}" aria-label="Ouvrir ${esc(m.titre)}">${plein?'Ouvrir':'Voir'}</button></div></article>`}
 function meals(){
-  $('days').innerHTML=jours().map((d,i)=>`<button type="button" id="d-${i}" data-day="${i}" aria-pressed="${i===day}">${jl(d).slice(0,3)}<b>${d.getDate()}</b></button>`).join('');
-  $('meals').innerHTML=duJour(day).map(mealHTML).join('')||'<article class="meal">Pas de repas prévu ce jour-là.</article>'}
-function cal(){const J=jours();$('grid').style.gridTemplateColumns=`repeat(${J.length},minmax(0,1fr))`;$('grid').style.minWidth=J.length*165+'px';
-  $('grid').innerHTML=J.map(d=>`<div class="dh">${jl(d)} ${d.getDate()}</div>`).join('')+MOM.map((mo,m)=>J.map((d,j)=>`<div class="slot"><span>${mo}</span>${D.Activites.filter(a=>Number(a.jour)===j+1&&a.moment===mo).map(a=>`<button type="button" class="act" id="t-${esc(a.id)}" data-act="${esc(a.id)}">${esc(a.texte)}</button>`).join('')}${duJour(j).filter(x=>quand(x)===m).map(x=>`<button type="button" class="eat" data-go="${j}">${esc(x.titre)}</button>`).join('')}<button type="button" class="plus" id="p-${j}-${m}" data-new="${j}-${m}" aria-label="${jl(d)}, ${mo.toLowerCase()} : ajouter une activité">+ Activité</button></div>`).join('')).join('')}
+  const p=D.Repas.filter(place).sort((a,b)=>rang(a)-rang(b)),l=D.Repas.filter(m=>!place(m));
+  $('meals').innerHTML=(l.length?`<h2 class="gh">À placer</h2>${l.map(m=>carte(m)).join('')}`:'')+(p.length?`<h2 class="gh">Au calendrier</h2>${p.map(m=>carte(m)).join('')}`:'')}
+const actes=(j,mo)=>D.Activites.filter(a=>Number(a.jour)===j+1&&a.moment===mo).map(a=>`<button type="button" class="act" data-act="${esc(a.id)}">${esc(a.texte)}</button>`).join('');
+const plusRepas=(j,m)=>peut()&&(m===1||m===3)&&!duJour(j).some(x=>quand(x)===m)?`<button type="button" class="plus" data-choisir="${j}-${m}" aria-label="${jl(jours()[j])}, ${MOM[m].toLowerCase()} : choisir un repas">+ Repas</button>`:'';
+const plusActe=(j,m,s)=>`<button type="button" class="plus" id="${s}-${j}-${m}" data-new="${j}-${m}" aria-label="${jl(jours()[j])}, ${MOM[m].toLowerCase()} : ajouter une activité">+ Activité</button>`;
+function cal(){const J=jours();
+  $('cal').hidden=vue!=='semaine';$('unjour').hidden=vue!=='jour';$('vu-s').setAttribute('aria-pressed',vue==='semaine');$('vu-j').setAttribute('aria-pressed',vue==='jour');
+  $('grid').style.gridTemplateColumns=`repeat(${J.length},minmax(0,1fr))`;$('grid').style.minWidth=J.length*165+'px';
+  $('grid').innerHTML=J.map(d=>`<div class="dh">${jl(d)} ${d.getDate()}</div>`).join('')+MOM.map((mo,m)=>J.map((d,j)=>`<div class="slot"><span>${mo}</span>${actes(j,mo)}${duJour(j).filter(x=>quand(x)===m).map(x=>`<button type="button" class="eat" data-voir="${esc(x.id)}">${esc(x.titre)}</button>`).join('')}${plusRepas(j,m)}${plusActe(j,m,'p')}</div>`).join('')).join('');
+  $('days').innerHTML=J.map((d,i)=>`<button type="button" id="d-${i}" data-day="${i}" aria-pressed="${i===day}">${jl(d).slice(0,3)}<b>${d.getDate()}</b></button>`).join('');
+  $('jour').innerHTML=MOM.map((mo,m)=>`<div class="bloc"><h2>${mo}</h2>${actes(day,mo)}${duJour(day).filter(x=>quand(x)===m).map(x=>carte(x,true)).join('')}${plusRepas(day,m)}${plusActe(day,m,'q')}</div>`).join('')}
+// ---------- Fenêtre d'un repas : voir, placer, modifier, choisir ----------
+function fenetre(f){fen=f;if(!f){$('rep').close();return}dessineFenetre();if(!$('rep').open)$('rep').showModal();$('rep').scrollTop=0}
+function dessineFenetre(){
+  const m=fen.id&&trouve('Repas',fen.id);if(fen.id&&!m)return fenetre(null);
+  const fin='<button type="button" data-fermer>Fermer</button>';let h='';
+  if(fen.mode==='voir'){
+    const ing=D.Articles.filter(x=>liens(x).includes(m.id));
+    h=`<article class="meal"><div class="mt"><div><small class="where">${esc(ou(m)||'Pas au calendrier')}</small><h3>${esc(m.titre)}</h3>${m.temps?`<span class="time">${esc(m.temps)}</span>`:''}</div>${dessin(m)}</div>${detail(m)}${ing.length?`<p><b>Dans les courses pour ce repas</b></p><ul class="ing">${ing.map(x=>`<li>${esc(x.nom)}</li>`).join('')}</ul>`:''}<div class="r">${boutons(m)}<button type="button" data-edit="${esc(m.id)}">Modifier</button>${fin}</div></article>`}
+  else if(fen.mode==='placer')
+    h=`<h2>Placer « ${esc(m.titre)} »</h2><p class="hint" style="margin:0">Si la place est prise, les deux repas s’échangent.</p><div class="pl">${jours().map((d,j)=>`<b>${jl(d).slice(0,3)}. ${d.getDate()}</b>${[1,3].map(k=>{const o=duJour(j).filter(x=>quand(x)===k),ici=o.some(x=>x.id===m.id);return `<button type="button" data-vers="${j}-${k}" ${ici?'aria-current="true"':''}><small>${MOM[k]}</small>${ici?'Ici':esc(o.map(x=>x.titre).join(', '))||'Libre'}</button>`}).join('')}`).join('')}</div><div class="r">${fin}</div>`;
+  else if(fen.mode==='choisir'){const [j,k]=fen.c;
+    h=`<h2>${jl(jours()[j])} ${MOM[k].toLowerCase()}</h2><div class="ch">${[...D.Repas].sort((a,b)=>rang(b)-rang(a)).map(x=>`<button type="button" data-prendre="${esc(x.id)}">${esc(x.titre)}<small>${esc(place(x)?'Prévu '+ou(x).toLowerCase()+', sera déplacé':'À placer')}</small></button>`).join('')}</div><div class="r"><button type="button" class="main" data-neuf>Nouveau repas</button>${fin}</div>`}
+  else{const e=m||{titre:'',temps:'',detail:'',regime:''};
+    h=`<form id="repf"><h2>${m?'Modifier le repas':'Nouveau repas'}</h2><label>Repas<input id="e-title" maxlength="120" required value="${esc(e.titre)}"></label><label>Temps<input id="e-time" maxlength="80" value="${esc(e.temps)}"></label><label>Détail<textarea id="e-text" rows="7" maxlength="1200">${esc(e.detail)}</textarea></label><label>Pour ${esc(C().regimeNom||'le régime')}<textarea id="e-regime" rows="3" maxlength="400">${esc(e.regime)}</textarea></label><div class="r" style="margin-top:4px"><button class="main">Enregistrer</button><button type="button" data-fermer>Annuler</button>${m&&peut()?`<button type="button" data-suppr="${esc(m.id)}">Supprimer</button>`:''}</div></form>`}
+  $('rep-c').innerHTML=h}
+function bouger(id,j,k){ // j null : retour dans les idées de repas
+  const m=trouve('Repas',id);if(!m)return;const avant=[];
+  const op=(x,jour,moment)=>{avant.push({type:'modifier',table:'Repas',id:x.id,champs:{jour:x.jour,moment:x.moment}});return {type:'modifier',table:'Repas',id:x.id,champs:{jour,moment}}};
+  let ops;
+  if(j===null)ops=[op(m,'','')];
+  else{const o=duJour(j).filter(x=>quand(x)===k);if(o.some(x=>x.id===id))return fenetre(null);
+    const v=place(m)?[String(m.jour),MOM[quand(m)]]:['',''];
+    ops=[...o.map(x=>op(x,...v)),op(m,String(j+1),MOM[k])]}
+  fenetre(null);faire(...ops);
+  toast(j===null?m.titre+' : enlevé du calendrier':m.titre+' : '+jl(jours()[j]).toLowerCase()+' '+MOM[k].toLowerCase(),()=>faire(...avant))}
 function list(v){
   const [A,B]=gens(),R=rayons(v),L=p=>p===B?'B':'A',ini=p=>esc((p||'?')[0].toUpperCase());
-  const all=D.Articles.filter(x=>x.liste===v),sel=all.filter(x=>filter==='Tous'||x.qui===filter),left=sel.filter(x=>x.fait!=='oui').length;
+  const all=D.Articles.filter(x=>aAcheter(x,v)),sel=all.filter(x=>filter==='Tous'||x.qui===filter),left=sel.filter(x=>x.fait!=='oui').length;
   const cats=[...R,...new Set(all.map(x=>x.rayon).filter(c=>!R.includes(c)))];
   $('h-'+v).innerHTML=`<div class="seg" role="group" aria-label="Afficher">${['Tous',A,B].map((f,i)=>`<button type="button" id="f-${v}-${i}" data-f="${esc(f)}" aria-pressed="${f===filter}">${i?`<span class="key ${L(f)}" aria-hidden="true">${ini(f)}</span>${esc(f)}`:'Tout'}</button>`).join('')}</div><div class="sum"><b>${left}</b><span>${v==='sac'?'à préparer':'à acheter'}</span><div class="bar"><i style="width:${sel.length?100-left/sel.length*100:0}%"></i></div></div><div class="r tools"><button type="button" data-copy>Copier la liste</button><button type="button" id="m-${v}" data-manage aria-pressed="${manage}">${manage?'Terminé':'Ajouter ou retirer'}</button></div>`;
-  $('l-'+v).innerHTML=cats.map(c=>{const r=sel.filter(x=>x.rayon===c);return r.length?`<h2>${esc(c)}</h2>${r.map(x=>{const i=esc(x.id),ok=x.fait==='oui';return `<div class="it ${ok?'ok':''}"><label><input type="checkbox" id="c-${i}" data-done="${i}" ${ok?'checked':''}><span class="n">${esc(x.nom)} <b>${esc(x.quantite)}</b><small>${esc(x.pour||(x.auteur&&'Ajouté par '+x.auteur))}</small></span></label>${manage?`<button type="button" class="rm" data-del="${i}" aria-label="Retirer ${esc(x.nom)}">Retirer</button>`:''}<button type="button" class="ab ${L(x.qui)}" id="w-${i}" data-who="${i}" aria-label="${esc(x.nom)} : ${esc(x.qui)}, changer"><i>${ini(A)}</i><i>${ini(B)}</i></button></div>`}).join('')}`:''}).join('')}
+  $('l-'+v).innerHTML=cats.map(c=>{const r=sel.filter(x=>x.rayon===c);return r.length?`<h2>${esc(c)}</h2>${r.map(x=>{const i=esc(x.id),ok=x.fait==='oui';return `<div class="it ${ok?'ok':''}"><label><input type="checkbox" id="c-${i}" data-done="${i}" ${ok?'checked':''}><span class="n">${esc(x.nom)} <b>${esc(x.quantite)}</b><small>${esc(pourQui(x))}</small></span></label>${manage?`<button type="button" class="rm" data-del="${i}" aria-label="Retirer ${esc(x.nom)}">Retirer</button>`:''}<button type="button" class="ab ${L(x.qui)}" id="w-${i}" data-who="${i}" aria-label="${esc(x.nom)} : ${esc(x.qui)}, changer"><i>${ini(A)}</i><i>${ini(B)}</i></button></div>`}).join('')}`:''}).join('')}
 function idees(){$('l-idees').innerHTML=D.Idees.map(x=>{const i=esc(x.id),ok=x.fait==='oui';return `<div class="it ${ok?'ok':''}"><label><input type="checkbox" id="n-${i}" data-idee="${i}" ${ok?'checked':''}><span class="n">${esc(x.texte)}<small>${esc([x.auteur,x.date].filter(Boolean).join(', '))}</small></span></label><button type="button" class="rm" data-deli="${i}" aria-label="Retirer ${esc(x.texte)}">Retirer</button></div>`}).reverse().join('')||'<p class="hint">Aucune idée pour l’instant. Une sortie, un plat, un truc à ne pas oublier : note-le ici, tout le monde le voit.</p>'}
 function render(){
   if(!D)return;const f=document.activeElement?.id;
   document.title=$('titre').textContent=C().titre||'Week-end';$('sous').textContent=C().sousTitre||'';
-  if(!editing)meals();cal();list('courses');list('sac');idees();etat();
+  meals();cal();if(fen&&fen.mode!=='edit')dessineFenetre();for(const n of document.querySelectorAll('[data-vieux]')){n.hidden=peut();n.textContent='Pour placer, déplacer ou créer des repas, le script du Google Sheet doit d’abord être mis à jour.'}$('neuf').hidden=!peut();list('courses');list('sac');idees();etat();
   if($('a-who').options.length!==gens().length)$('a-who').innerHTML=gens().map(p=>`<option>${esc(p)}</option>`).join('');
   remplirRayons();
   if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})}
-function remplirRayons(){if(D&&(view==='courses'||view==='sac')&&$('a-cat').dataset.v!==view){$('a-cat').dataset.v=view;$('a-cat').innerHTML=rayons(view).map(c=>`<option>${esc(c)}</option>`).join('')}}
+function remplirRayons(){if(D){const h='<option value="">Tout le week-end</option>'+D.Repas.map(m=>`<option value="${esc(m.id)}">${esc(m.titre)}</option>`).join('');if($('a-rep').dataset.h!==h){const v=$('a-rep').value;$('a-rep').innerHTML=h;$('a-rep').dataset.h=h;$('a-rep').value=v;if($('a-rep').selectedIndex<0)$('a-rep').value=''}$('a-pour').hidden=view!=='courses'||!peut()}if(D&&(view==='courses'||view==='sac')&&$('a-cat').dataset.v!==view){$('a-cat').dataset.v=view;$('a-cat').innerHTML=rayons(view).map(c=>`<option>${esc(c)}</option>`).join('')}}
 function route(){
-  const V=['programme','calendrier','courses','sac','idees'],h=location.hash.slice(1);view=V.includes(h)?h:'programme';
+  const V=['calendrier','repas','courses','sac','idees'],h=location.hash.slice(1);view=V.includes(h)?h:'calendrier';
   for(const v of V)$('v-'+v).hidden=v!==view;
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('add').hidden=!(manage&&(view==='courses'||view==='sac'));remplirRayons()}
@@ -229,13 +280,21 @@ document.addEventListener('click',async e=>{
   else if(d.deli)retirer('Idees',d.deli,'Idée');
   else if(d.act){const a=trouve('Activites',d.act);dialogue({id:a.id},jl(jours()[a.jour-1])+', '+a.moment.toLowerCase(),a.texte)}
   else if(d.new){const [j,m]=d.new.split('-').map(Number);dialogue({jour:j+1,moment:MOM[m]},jl(jours()[j])+', '+MOM[m].toLowerCase(),'')}
-  else if(d.go){day=+d.go;editing=null;meals();aller('#programme')}
-  else if(d.day){day=+d.day;editing=null;meals();$('d-'+day).focus()}
+  else if(d.vue){vue=d.vue;mem.set('vue',vue);cal()}
+  else if(d.voir)fenetre({mode:'voir',id:d.voir});
+  else if(d.placer)fenetre({mode:'placer',id:d.placer});
+  else if(d.choisir)fenetre({mode:'choisir',c:d.choisir.split('-').map(Number)});
+  else if(d.vers)bouger(fen.id,...d.vers.split('-').map(Number));
+  else if(d.prendre)bouger(d.prendre,...fen.c);
+  else if(d.enlever)bouger(d.enlever,null);
+  else if(b.id==='neuf'||'neuf' in d){fenetre({mode:'edit',c:fen?.c});$('e-title').focus()}
+  else if('fermer' in d)fenetre(null);
+  else if(d.suppr){const x=trouve('Repas',d.suppr);if(!x)return;const {id,...champs}=x;fenetre(null);faire({type:'retirer',table:'Repas',id});toast(x.titre+' supprimé',()=>faire({type:'ajouter',table:'Repas',id,champs}))}
+  else if(d.day){day=+d.day;cal();$('d-'+day).focus()}
   else if('manage' in d){manage=!manage;render();route()}
-  else if(d.edit){editing=d.edit;meals();$('e-title').focus()}
-  else if('cancel' in d){editing=null;meals()}
+  else if(d.edit){fenetre({mode:'edit',id:d.edit});$('e-title').focus()}
   else if('copy' in d){
-    const s=D.Articles.filter(x=>x.liste===view&&x.fait!=='oui'&&(filter==='Tous'||x.qui===filter)),c=[...new Set([...rayons(view),...s.map(x=>x.rayon)])];
+    const s=D.Articles.filter(x=>aAcheter(x,view)&&x.fait!=='oui'&&(filter==='Tous'||x.qui===filter)),c=[...new Set([...rayons(view),...s.map(x=>x.rayon)])];
     const t=(view==='sac'?'Sac':'Courses')+', '+(filter==='Tous'?'tout le monde':filter)+'\n'+c.map(k=>{const r=s.filter(x=>x.rayon===k);return r.length?'\n'+k+'\n'+r.map(x=>'- '+x.nom+(x.quantite?', '+x.quantite:'')+(filter==='Tous'?' ('+x.qui+')':'')).join('\n')+'\n':''}).join('');
     try{await navigator.clipboard.writeText(t);toast('Liste copiée, sans les articles cochés')}catch{toast('Copie refusée par le navigateur')}}
 });
@@ -249,10 +308,13 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   else if(f.id==='actf'){const t=$('act-text').value.trim();if(!t)return;$('dlg').close();
     faire(cible.id?{type:'modifier',table:'Activites',id:cible.id,champs:{texte:t}}:{type:'ajouter',table:'Activites',id:nid(),champs:{...cible,texte:t}})}
   else if(f.id==='add'){const n=$('a-name').value.trim();if(!n)return;
-    faire({type:'ajouter',table:'Articles',id:nid(),champs:{liste:view,rayon:$('a-cat').value,nom:n,quantite:$('a-qty').value.trim(),pour:'',qui:$('a-who').value,fait:''}});$('a-name').value=$('a-qty').value='';toast(n+' ajouté')}
+    faire({type:'ajouter',table:'Articles',id:nid(),champs:{liste:view,rayon:$('a-cat').value,nom:n,quantite:$('a-qty').value.trim(),pour:'',qui:$('a-who').value,fait:'',...(view==='courses'&&peut()?{repas:$('a-rep').value}:{})}});$('a-name').value=$('a-qty').value='';toast(n+' ajouté')}
   else if(f.id==='idf'){const t=$('i-txt').value.trim();if(!t)return;faire({type:'ajouter',table:'Idees',id:nid(),champs:{texte:t,date:'',fait:''}});$('i-txt').value=''}
-  else if(f.dataset.meal){const c={titre:$('e-title').value.trim(),temps:$('e-time').value.trim(),detail:$('e-text').value.trim(),regime:$('e-regime').value.trim()};if(!c.titre)return;const id=f.dataset.meal;editing=null;faire({type:'modifier',table:'Repas',id,champs:c});toast('Repas modifié. Pense à ajuster les courses.')}
+  else if(f.id==='repf'){const c={titre:$('e-title').value.trim(),temps:$('e-time').value.trim(),detail:$('e-text').value.trim(),regime:$('e-regime').value.trim()};if(!c.titre)return;const {id,c:k}=fen;fenetre(null);
+    if(id){faire({type:'modifier',table:'Repas',id,champs:c});toast('Repas modifié. Pense à ajuster les courses.')}
+    else{const n=nid(),libre=k&&!duJour(k[0]).some(x=>quand(x)===k[1]);faire({type:'ajouter',table:'Repas',id:n,champs:{...c,jour:libre?String(k[0]+1):'',moment:libre?MOM[k[1]]:'',dessin:'plat'}});toast(libre?'Repas ajouté au calendrier':'Repas ajouté, à placer quand tu veux')}}
 });
+$('rep').addEventListener('close',()=>{fen=null});
 addEventListener('hashchange',route);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 ouvrir();
